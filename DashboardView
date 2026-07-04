@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BitDelta India — CEO Executive Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E17;
+    --panel:#121A2E;
+    --panel-2:#161F38;
+    --border:#242D4A;
+    --border-soft:#1B2340;
+    --text:#EDEFF7;
+    --text-dim:#8891AC;
+    --text-faint:#5B6480;
+    --gold:#D8A94E;
+    --gold-dim:#8A6E33;
+    --teal:#29C7A0;
+    --teal-dim:#123A31;
+    --red:#E5555F;
+    --red-dim:#3D1A1E;
+    --amber:#E8A33D;
+    --amber-dim:#3D2C10;
+    --indigo:#6C7CF0;
+    --indigo-dim:#1E2350;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px;border-bottom:1px solid var(--border-soft);flex-wrap:wrap;gap:12px;}
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(160deg, var(--gold), #A9832F);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;font-size:17px;color:#1A1200;}
+  .brand-name{font-family:'Space Grotesk';font-weight:600;font-size:19px;letter-spacing:0.2px;}
+  .brand-sub{color:var(--text-dim);font-size:12.5px;margin-top:1px;}
+  .top-right{display:flex;align-items:center;gap:22px;flex-wrap:wrap;}
+  .launch-badge{display:flex;align-items:center;gap:8px;background:var(--teal-dim);border:1px solid #1E5748;padding:7px 14px;border-radius:20px;font-size:12.5px;color:#7CE0C4;}
+  .pulse{width:7px;height:7px;border-radius:50%;background:var(--teal);position:relative;flex-shrink:0;}
+  .pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--teal);opacity:0.6;animation:pulse 1.8s ease-out infinite;}
+  @keyframes pulse{0%{transform:scale(0.6);opacity:0.7;}100%{transform:scale(2.1);opacity:0;}}
+  .datetime{font-size:12.5px;color:var(--text-dim);text-align:right;}
+  .viewer-tag{font-size:11.5px;color:var(--gold);border:1px solid var(--gold-dim);padding:5px 11px;border-radius:6px;letter-spacing:0.4px;}
+
+  /* ===== TICKER ===== */
+  .ticker-wrap{border-bottom:1px solid var(--border-soft);background:#0D1220;overflow:hidden;white-space:nowrap;padding:9px 0;}
+  .ticker{display:inline-flex;animation:scroll 32s linear infinite;}
+  .ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 26px;font-size:12.5px;border-right:1px solid var(--border-soft);}
+  .ticker-item .pair{color:var(--text-dim);}
+  .ticker-item .price{font-family:'IBM Plex Mono';color:var(--text);}
+  .up{color:var(--teal);}
+  .down{color:var(--red);}
+  @keyframes scroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+  /* ===== LAYOUT ===== */
+  .wrap{padding:28px 32px 60px;max-width:1400px;margin:0 auto;}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:38px 0 16px;flex-wrap:wrap;gap:12px;}
+  .section-head h2{font-family:'Space Grotesk';font-size:15px;font-weight:600;letter-spacing:0.3px;margin:0;color:var(--text);}
+  .section-head .tag{font-size:12px;color:var(--text-faint);}
+  .section-head:first-of-type{margin-top:0;}
+  .head-left{display:flex;flex-direction:column;gap:2px;}
+
+  /* ===== RANGE SELECTOR ===== */
+  .range-selector{display:flex;gap:6px;background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:4px;}
+  .range-btn{
+    font-family:'IBM Plex Sans';font-size:12px;font-weight:500;color:var(--text-dim);
+    background:transparent;border:none;padding:6px 13px;border-radius:6px;cursor:pointer;
+    transition:background 0.15s, color 0.15s;
+  }
+  .range-btn:hover{color:var(--text);}
+  .range-btn.active{background:var(--gold);color:#1A1200;}
+
+  /* ===== SEGMENTED TOGGLE (small, inline in panels) ===== */
+  .seg-toggle{display:inline-flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:3px;}
+  .seg-btn{font-family:'IBM Plex Sans';font-size:11px;font-weight:500;color:var(--text-dim);background:transparent;border:none;padding:5px 10px;border-radius:5px;cursor:pointer;}
+  .seg-btn.active{background:var(--indigo);color:#0D0F1F;}
+
+  /* ===== KPI CARDS ===== */
+  .kpi-grid{display:grid;grid-template-columns:repeat(6, 1fr);gap:14px;}
+  .kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 16px 14px;cursor:default;transition:border-color 0.15s;}
+  .kpi-card:hover{border-color:var(--gold-dim);}
+  .kpi-label{font-size:11.5px;color:var(--text-dim);letter-spacing:0.2px;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+  .info-dot{width:13px;height:13px;border-radius:50%;border:1px solid var(--text-faint);color:var(--text-faint);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .kpi-value{font-family:'Space Grotesk';font-size:23px;font-weight:600;line-height:1;}
+  .kpi-delta{font-size:11.5px;margin-top:8px;display:flex;align-items:center;gap:5px;}
+  .kpi-delta.pos{color:var(--teal);}
+  .kpi-delta.neg{color:var(--red);}
+  .kpi-delta.neu{color:var(--text-dim);}
+  .kpi-breakup{margin-top:9px;padding-top:9px;border-top:1px solid var(--border-soft);font-size:11px;color:var(--text-faint);display:flex;justify-content:space-between;}
+  .kpi-breakup b{color:var(--text-dim);font-weight:500;}
+
+  /* ===== CHART GRID ===== */
+  .chart-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;}
+  .chart-grid.even{grid-template-columns:1fr 1fr;}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 20px 14px;position:relative;}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:2px;}
+  .panel-title{font-family:'Space Grotesk';font-size:13.5px;font-weight:600;margin-bottom:2px;}
+  .panel-sub{font-size:11.5px;color:var(--text-dim);margin-bottom:14px;}
+  .legend-row{display:flex;gap:16px;font-size:11.5px;color:var(--text-dim);margin-bottom:10px;flex-wrap:wrap;}
+  .legend-row span{display:flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+
+  /* ===== MORE OPTIONS MENU ===== */
+  .more-wrap{position:relative;flex-shrink:0;}
+  .more-btn{background:transparent;border:1px solid var(--border);color:var(--text-dim);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .more-btn:hover{color:var(--text);border-color:var(--text-faint);}
+  .more-menu{
+    display:none;position:absolute;top:32px;right:0;background:var(--panel-2);border:1px solid var(--border);
+    border-radius:8px;min-width:180px;padding:5px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,0.45);
+  }
+  .more-menu.open{display:block;}
+  .more-menu button{
+    display:block;width:100%;text-align:left;background:transparent;border:none;color:var(--text);
+    font-family:'IBM Plex Sans';font-size:12.5px;padding:8px 10px;border-radius:5px;cursor:pointer;
+  }
+  .more-menu button:hover{background:var(--border-soft);}
+  .more-menu .divider{height:1px;background:var(--border);margin:4px 2px;}
+
+  /* ===== RISK / OPS CARDS ===== */
+  .status-grid{display:grid;grid-template-columns:repeat(4, 1fr);gap:14px;}
+  .status-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:15px 16px;border-left:3px solid var(--border);cursor:default;transition:border-color 0.15s;}
+  .status-card:hover{border-color:var(--text-faint);}
+  .status-card.ok{border-left-color:var(--teal);}
+  .status-card.watch{border-left-color:var(--amber);}
+  .status-card.alert{border-left-color:var(--red);}
+  .status-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:9px;}
+  .status-title{font-size:12px;color:var(--text-dim);max-width:75%;}
+  .status-chip{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;letter-spacing:0.3px;text-transform:uppercase;}
+  .status-chip.ok{background:var(--teal-dim);color:#7CE0C4;}
+  .status-chip.watch{background:var(--amber-dim);color:#F2C077;}
+  .status-chip.alert{background:var(--red-dim);color:#F3A0A6;}
+  .status-value{font-family:'Space Grotesk';font-size:20px;font-weight:600;}
+  .status-note{font-size:11px;color:var(--text-faint);margin-top:6px;}
+
+  /* ===== MONITORING TABLE ===== */
+  table.monitor{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.monitor th{text-align:left;color:var(--text-dim);font-weight:500;font-size:11px;letter-spacing:0.3px;text-transform:uppercase;padding:0 12px 10px;border-bottom:1px solid var(--border);}
+  table.monitor td{padding:12px;border-bottom:1px solid var(--border-soft);color:var(--text);vertical-align:top;}
+  table.monitor tr:last-child td{border-bottom:none;}
+  .cadence-chip{font-size:10.5px;padding:3px 9px;border-radius:5px;font-weight:500;white-space:nowrap;}
+  .cadence-chip.daily{background:var(--indigo-dim);color:#A8B3F7;}
+  .cadence-chip.weekly{background:var(--gold-dim);color:#EFCB8A;}
+  .cadence-chip.monthly{background:#22283F;color:#9AA3C4;}
+  .metric-name{font-weight:500;}
+  .metric-sub{color:var(--text-faint);font-size:11px;margin-top:2px;}
+  .threshold{color:var(--amber);font-family:'IBM Plex Mono';font-size:11.5px;}
+
+  /* ===== DATA / PRICING TABLES ===== */
+  table.data{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.data th{text-align:left;color:var(--text-dim);font-weight:500;font-size:11px;letter-spacing:0.3px;text-transform:uppercase;padding:0 10px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  table.data td{padding:10px 10px;border-bottom:1px solid var(--border-soft);color:var(--text);}
+  table.data tr:last-child td{border-bottom:none;}
+  table.data tbody tr{transition:background 0.12s;}
+  table.data tbody tr:hover{background:var(--border-soft);}
+  table.data td.num, table.data th.num{text-align:right;font-family:'IBM Plex Mono';}
+  table.data tr.total td{border-top:1px solid var(--border);font-weight:500;color:var(--text);padding-top:12px;}
+  .pill{font-size:10.5px;padding:2px 8px;border-radius:5px;font-weight:500;}
+  .pill.gold{background:var(--gold-dim);color:#EFCB8A;}
+  .pill.teal{background:var(--teal-dim);color:#7CE0C4;}
+  .pill.indigo{background:var(--indigo-dim);color:#A8B3F7;}
+  .subhead{font-size:11.5px;color:var(--text-dim);margin:18px 0 10px;font-weight:500;letter-spacing:0.2px;}
+  .subhead:first-child{margin-top:0;}
+  .two-col-tables{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media (max-width:900px){.two-col-tables{grid-template-columns:1fr;}}
+
+  /* ===== GHOST TOOLTIP ===== */
+  .ghost-tip{
+    position:fixed;z-index:100;background:#080B14;border:1px solid var(--gold-dim);border-radius:8px;
+    padding:11px 13px;font-size:11.5px;color:var(--text);max-width:260px;pointer-events:none;
+    opacity:0;transform:translateY(4px);transition:opacity 0.12s, transform 0.12s;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  }
+  .ghost-tip.show{opacity:1;transform:translateY(0);}
+  .ghost-tip .tip-title{font-family:'Space Grotesk';font-weight:600;font-size:12px;margin-bottom:6px;color:var(--gold);}
+  .ghost-tip .tip-row{display:flex;justify-content:space-between;gap:14px;padding:3px 0;color:var(--text-dim);}
+  .ghost-tip .tip-row b{color:var(--text);font-weight:500;font-family:'IBM Plex Mono';}
+
+  /* ===== TOAST ===== */
+  .toast{
+    position:fixed;bottom:24px;right:24px;background:var(--panel-2);border:1px solid var(--gold-dim);
+    color:var(--text);padding:11px 18px;border-radius:8px;font-size:12.5px;z-index:200;
+    opacity:0;transform:translateY(8px);transition:opacity 0.2s, transform 0.2s;pointer-events:none;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  /* ===== DROPDOWNS ===== */
+  select.dd{
+    background:var(--panel);border:1px solid var(--border);color:var(--text);
+    font-family:'IBM Plex Sans';font-size:12px;font-weight:500;padding:7px 12px;
+    border-radius:7px;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238891AC'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 11px center;padding-right:28px;
+  }
+  select.dd:hover{border-color:var(--text-faint);}
+  .filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .filter-row label{font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:6px;}
+
+  /* ===== P&L ===== */
+  table.pnl{width:100%;border-collapse:collapse;font-size:12.5px;}
+  table.pnl th{text-align:left;color:var(--text-dim);font-weight:500;font-size:11px;letter-spacing:0.3px;text-transform:uppercase;padding:0 10px 10px;border-bottom:1px solid var(--border);}
+  table.pnl td{padding:9px 10px;border-bottom:1px solid var(--border-soft);color:var(--text);}
+  table.pnl th.num, table.pnl td.num{text-align:right;font-family:'IBM Plex Mono';white-space:nowrap;}
+  table.pnl tr.group-head td{color:var(--text-dim);font-size:11px;letter-spacing:0.3px;text-transform:uppercase;padding-top:16px;border-bottom:none;}
+  table.pnl tr.subtotal td{border-top:1px solid var(--border);font-weight:500;color:var(--text);}
+  table.pnl tr.subtotal.hero td{font-size:14px;padding:12px 10px;background:var(--border-soft);border-radius:6px;}
+  table.pnl tr.subtotal.hero td:first-child{border-radius:6px 0 0 6px;}
+  table.pnl tr.subtotal.hero td:last-child{border-radius:0 6px 6px 0;}
+  table.pnl .indent{padding-left:22px;color:var(--text-dim);}
+  .pnl-bar{display:inline-block;height:4px;border-radius:2px;background:var(--gold);vertical-align:middle;margin-right:8px;}
+
+  .burn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px;}
+  .burn-card{background:var(--bg);border:1px solid var(--border-soft);border-radius:8px;padding:12px 14px;}
+  .burn-label{font-size:10.5px;color:var(--text-faint);margin-bottom:6px;}
+  .burn-value{font-family:'Space Grotesk';font-size:17px;font-weight:600;}
+  @media (max-width:900px){.burn-grid{grid-template-columns:repeat(2,1fr);}}
+
+  /* ===== VENDOR STATUS ===== */
+  .vstat{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;letter-spacing:0.2px;white-space:nowrap;}
+  .vstat.active{background:var(--teal-dim);color:#7CE0C4;}
+  .vstat.renewal{background:var(--amber-dim);color:#F2C077;}
+  .vstat.negotiation{background:var(--indigo-dim);color:#A8B3F7;}
+  tr.vrow{transition:opacity 0.15s;}
+  tr.vrow.hidden-row{display:none;}
+
+  .footer-note{margin-top:40px;padding-top:18px;border-top:1px solid var(--border-soft);font-size:11.5px;color:var(--text-faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+
+  @media (max-width:1100px){
+    .kpi-grid{grid-template-columns:repeat(3,1fr);}
+    .status-grid{grid-template-columns:repeat(2,1fr);}
+    .chart-grid, .chart-grid.even{grid-template-columns:1fr;}
+  }
+  @media (max-width:640px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .wrap{padding:20px 16px 40px;}
+    .topbar{padding:16px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">Bd</div>
+    <div>
+      <div class="brand-name">BitDelta India</div>
+      <div class="brand-sub">CEO executive dashboard</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="launch-badge"><span class="pulse"></span> Day 42 of live operations</div>
+    <div class="datetime">Sunday, 5 July 2026 · 09:14 IST<br>Data as of last close (00:00 UTC)</div>
+    <div class="viewer-tag">CEO VIEW</div>
+  </div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="tickerTrack"></div>
+</div>
+
+<div class="wrap">
+
+  <div class="section-head">
+    <div class="head-left">
+      <h2>Headline metrics</h2>
+      <span class="tag" id="kpiRangeTag">vs. prior 24 hours</span>
+    </div>
+    <div class="range-selector" id="rangeSelector">
+      <button class="range-btn active" data-range="24H">24H</button>
+      <button class="range-btn" data-range="7D">7D</button>
+      <button class="range-btn" data-range="30D">30D</button>
+      <button class="range-btn" data-range="LAUNCH">Since launch</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card" data-tip-key="volume">
+      <div class="kpi-label">Trading volume <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-volume">₹18.4 Cr</div>
+      <div class="kpi-delta pos" id="kd-volume">▲ 6.2% vs yesterday</div>
+      <div class="kpi-breakup"><span>Spot <b id="kb-volume-spot">₹12.6 Cr</b></span><span>Futures <b id="kb-volume-fut">₹5.8 Cr</b></span></div>
+    </div>
+    <div class="kpi-card" data-tip-key="traders">
+      <div class="kpi-label">Active traders <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-traders">3,140</div>
+      <div class="kpi-delta pos" id="kd-traders">▲ 4.8%</div>
+      <div class="kpi-breakup"><span>Retail <b id="kb-traders-retail">2,870</b></span><span>HNI/Inst. <b id="kb-traders-hni">270</b></span></div>
+    </div>
+    <div class="kpi-card" data-tip-key="signups">
+      <div class="kpi-label">New sign-ups <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-signups">612</div>
+      <div class="kpi-delta neg" id="kd-signups">▼ 11% vs 7d avg</div>
+      <div class="kpi-breakup"><span>Organic <b id="kb-signups-organic">58%</b></span><span>Paid/referral <b id="kb-signups-paid">42%</b></span></div>
+    </div>
+    <div class="kpi-card" data-tip-key="kyc">
+      <div class="kpi-label">KYC completion rate <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-kyc">68%</div>
+      <div class="kpi-delta neu" id="kd-kyc">of sign-ups, last 7d</div>
+      <div class="kpi-breakup"><span>Auto-approved <b id="kb-kyc-auto">74%</b></span><span>Manual review <b id="kb-kyc-manual">26%</b></span></div>
+    </div>
+    <div class="kpi-card" data-tip-key="aum">
+      <div class="kpi-label">Assets under custody <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-aum">₹142 Cr</div>
+      <div class="kpi-delta pos" id="kd-aum">▲ 2.1%</div>
+      <div class="kpi-breakup"><span>INR <b id="kb-aum-inr">₹38 Cr</b></span><span>Crypto <b id="kb-aum-crypto">₹104 Cr</b></span></div>
+    </div>
+    <div class="kpi-card" data-tip-key="revenue">
+      <div class="kpi-label">Net revenue <span class="info-dot">i</span></div>
+      <div class="kpi-value mono" id="kv-revenue">₹31.2 L</div>
+      <div class="kpi-delta pos" id="kd-revenue">▲ 5.4%</div>
+      <div class="kpi-breakup"><span>Gross <b id="kb-revenue-gross">₹38.6 L</b></span><span>Costs <b id="kb-revenue-costs">-₹7.4 L</b></span></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Growth &amp; trading activity</h2><span class="tag" id="growthRangeTag">Trailing 30 days</span></div>
+  </div>
+  <div class="chart-grid">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Trading volume trend</div>
+          <div class="panel-sub">Spot + futures volume, ₹ crore</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m1">⋯</button>
+          <div class="more-menu" id="m1">
+            <button data-toast="Volume data exported as CSV">Export as CSV</button>
+            <button data-toast="Opening full historical table">View full history</button>
+            <div class="divider"></div>
+            <button data-toast="Alert threshold set at ±15% daily change">Set alert threshold</button>
+            <button data-toast="Added to CEO weekly report">Add to CEO report</button>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <div class="legend-row" style="margin-bottom:0;">
+          <span><span class="dot" style="background:#D8A94E"></span>Spot</span>
+          <span><span class="dot" style="background:#6C7CF0"></span>Futures</span>
+        </div>
+        <div class="seg-toggle" id="volSeg">
+          <button class="seg-btn active" data-series="combined">Combined</button>
+          <button class="seg-btn" data-series="spot">Spot only</button>
+          <button class="seg-btn" data-series="futures">Futures only</button>
+        </div>
+      </div>
+      <div style="position:relative;height:230px;">
+        <canvas id="volumeChart" role="img" aria-label="Line chart of spot and futures trading volume in rupees crore, selectable by time range and by series"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">User activation funnel</div>
+          <div class="panel-sub">Last 7 days, count of users</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m2">⋯</button>
+          <div class="more-menu" id="m2">
+            <button data-toast="Funnel data exported as CSV">Export as CSV</button>
+            <button data-toast="Opening cohort drop-off detail">View drop-off detail</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:230px;">
+        <canvas id="funnelChart" role="img" aria-label="Horizontal bar chart showing user funnel: 8400 signups, 5712 KYC completed, 3800 deposited funds, 2650 placed a trade"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid even" style="margin-top:16px;">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Revenue composition</div>
+          <div class="panel-sub" id="revCompSub">Last 24 hours, by source</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m3">⋯</button>
+          <div class="more-menu" id="m3">
+            <button data-toast="Revenue mix exported as CSV">Export as CSV</button>
+            <button data-toast="Opening per-pair revenue detail">View by pair</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:210px;">
+        <canvas id="revenueChart" role="img" aria-label="Donut chart of revenue composition: trading fees 71 percent, withdrawal fees 14 percent, futures funding 10 percent, listing and other fees 5 percent"></canvas>
+      </div>
+      <div class="legend-row" style="margin-top:12px;margin-bottom:0;">
+        <span><span class="dot" style="background:#D8A94E"></span><span id="lg-trading">Trading fees ₹27.4L · 71%</span></span>
+        <span><span class="dot" style="background:#6C7CF0"></span><span id="lg-withdrawal">Withdrawal ₹5.4L · 14%</span></span>
+        <span><span class="dot" style="background:#29C7A0"></span><span id="lg-funding">Futures funding ₹3.9L · 10%</span></span>
+        <span><span class="dot" style="background:#3A4266"></span><span id="lg-other">Listing/other ₹1.9L · 5%</span></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Liquidity depth by pair</div>
+          <div class="panel-sub">Avg. bid-ask spread, top 5 pairs (bps)</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m4">⋯</button>
+          <div class="more-menu" id="m4">
+            <button data-toast="Liquidity data exported as CSV">Export as CSV</button>
+            <button data-toast="Opening order book depth chart">View order book depth</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:210px;">
+        <canvas id="liquidityChart" role="img" aria-label="Bar chart of average bid ask spread in basis points for five trading pairs: BTC-INR 8, ETH-INR 12, USDT-INR 4, BAT-INR 34, MATIC-INR 27. Wider spreads indicate thinner liquidity"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;padding:18px 20px 14px;">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Volume &amp; liquidity — full pair breakdown</div>
+        <div class="panel-sub" id="pairBreakdownSub">Top 8 pairs, last 24 hours</div>
+      </div>
+      <div class="more-wrap">
+        <button class="more-btn" data-menu="m5">⋯</button>
+        <div class="more-menu" id="m5">
+          <button data-toast="Pair breakdown exported as CSV">Export as CSV</button>
+          <button data-toast="Sorted by 24h volume">Sort by volume</button>
+          <button data-toast="Sorted by spread">Sort by spread</button>
+          <div class="divider"></div>
+          <button data-toast="Flagged 4 pairs for market-maker review">Flag thin-liquidity pairs</button>
+        </div>
+      </div>
+    </div>
+    <table class="data" id="pairTable">
+      <thead>
+        <tr>
+          <th>Pair</th>
+          <th class="num">Volume</th>
+          <th class="num">Share</th>
+          <th class="num">Active traders</th>
+          <th class="num">Avg. trade size</th>
+          <th class="num">Spread</th>
+          <th class="num">Maker fee</th>
+          <th class="num">Taker fee</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-tip="BTC-INR is the deepest order book on the platform. Spread has held under 10 bps every day since launch."><td>BTC-INR</td><td class="num" data-base="7.2" data-fmt="cr">₹7.2 Cr</td><td class="num">39.1%</td><td class="num" data-base="1180" data-fmt="int">1,180</td><td class="num">₹61,000</td><td class="num">8 bps</td><td class="num">0.10%</td><td class="num">0.18%</td></tr>
+        <tr data-tip="ETH-INR is the second most liquid pair, tracking BTC-INR's spread trend closely."><td>ETH-INR</td><td class="num" data-base="4.1" data-fmt="cr">₹4.1 Cr</td><td class="num">22.3%</td><td class="num" data-base="890" data-fmt="int">890</td><td class="num">₹46,100</td><td class="num">12 bps</td><td class="num">0.10%</td><td class="num">0.18%</td></tr>
+        <tr data-tip="USDT-INR has the tightest spread on the platform — used heavily as an on/off ramp rather than for speculation."><td>USDT-INR</td><td class="num" data-base="2.9" data-fmt="cr">₹2.9 Cr</td><td class="num">15.8%</td><td class="num" data-base="1420" data-fmt="int">1,420</td><td class="num">₹20,400</td><td class="num">4 bps</td><td class="num">0.05%</td><td class="num">0.10%</td></tr>
+        <tr data-tip="SOL-INR spread has widened over the past week — worth a market-maker check-in."><td>SOL-INR</td><td class="num" data-base="1.6" data-fmt="cr">₹1.6 Cr</td><td class="num">8.7%</td><td class="num" data-base="540" data-fmt="int">540</td><td class="num">₹29,600</td><td class="num">18 bps</td><td class="num">0.10%</td><td class="num">0.20%</td></tr>
+        <tr data-tip="MATIC-INR is a candidate for a market-maker incentive program given its persistent 25+ bps spread."><td>MATIC-INR</td><td class="num" data-base="0.9" data-fmt="cr">₹0.9 Cr</td><td class="num">4.9%</td><td class="num" data-base="310" data-fmt="int">310</td><td class="num">₹29,000</td><td class="num">27 bps</td><td class="num">0.12%</td><td class="num">0.22%</td></tr>
+        <tr data-tip="BAT-USDT has the widest spread of any tracked pair — thin book, low priority for marketing spend until liquidity improves."><td>BAT-USDT</td><td class="num" data-base="0.5" data-fmt="cr">₹0.5 Cr</td><td class="num">2.7%</td><td class="num" data-base="165" data-fmt="int">165</td><td class="num">₹30,300</td><td class="num">34 bps</td><td class="num">0.12%</td><td class="num">0.22%</td></tr>
+        <tr data-tip="XRP-INR volume has been steady since a listing push in month one."><td>XRP-INR</td><td class="num" data-base="0.7" data-fmt="cr">₹0.7 Cr</td><td class="num">3.8%</td><td class="num" data-base="275" data-fmt="int">275</td><td class="num">₹25,500</td><td class="num">21 bps</td><td class="num">0.10%</td><td class="num">0.20%</td></tr>
+        <tr data-tip="The long tail of 12 smaller pairs collectively contributes under 3% of volume — periodic review candidates for delisting."><td>Other (12 pairs)</td><td class="num" data-base="0.5" data-fmt="cr">₹0.5 Cr</td><td class="num">2.7%</td><td class="num" data-base="210" data-fmt="int">210</td><td class="num">₹23,800</td><td class="num">40+ bps</td><td class="num">0.12–0.15%</td><td class="num">0.22–0.25%</td></tr>
+        <tr class="total"><td>Total</td><td class="num" id="pairTotalVol">₹18.4 Cr</td><td class="num">100%</td><td class="num" id="pairTotalTraders">3,140</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      </tbody>
+    </table>
+    <div class="status-note" style="margin-top:12px;">Spreads above ~20 bps on SOL, MATIC, BAT and XRP indicate thin order books — candidates for market-maker incentive programs before scaling marketing spend on these pairs. Hover any row for context.</div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>User base — detailed breakdown</h2><span class="tag">Composition, last 7 days</span></div>
+    <div class="seg-toggle" id="userSeg">
+      <button class="seg-btn active" data-view="channel">By channel</button>
+      <button class="seg-btn" data-view="tier">By tier &amp; geography</button>
+    </div>
+  </div>
+  <div class="chart-grid even">
+    <div class="panel" id="channelView">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Acquisition channel mix</div>
+          <div class="panel-sub">New sign-ups, last 7 days (4,290 total)</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m6">⋯</button>
+          <div class="more-menu" id="m6">
+            <button data-toast="Channel data exported as CSV">Export as CSV</button>
+            <button data-toast="Opening cost-per-acquisition by channel">View CAC by channel</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:200px;">
+        <canvas id="channelChart" role="img" aria-label="Donut chart of signup acquisition channels: organic and app store search 38 percent, referral program 24 percent, paid social ads 21 percent, influencer partnerships 12 percent, offline and events 5 percent"></canvas>
+      </div>
+      <div class="legend-row" style="margin-top:12px;margin-bottom:0;">
+        <span><span class="dot" style="background:#D8A94E"></span>Organic 38%</span>
+        <span><span class="dot" style="background:#29C7A0"></span>Referral 24%</span>
+        <span><span class="dot" style="background:#6C7CF0"></span>Paid ads 21%</span>
+        <span><span class="dot" style="background:#E8A33D"></span>Influencer 12%</span>
+        <span><span class="dot" style="background:#3A4266"></span>Offline 5%</span>
+      </div>
+    </div>
+    <div class="panel" id="tierView" style="display:none;">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">User tier &amp; geography</div>
+          <div class="panel-sub">Active traders, last 7 days</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m7">⋯</button>
+          <div class="more-menu" id="m7">
+            <button data-toast="Tier data exported as CSV">Export as CSV</button>
+            <button data-toast="Opening full city-level breakdown">View all cities</button>
+          </div>
+        </div>
+      </div>
+      <table class="data">
+        <thead><tr><th>Segment</th><th class="num">Users</th><th class="num">Share</th><th class="num">Avg. monthly volume</th></tr></thead>
+        <tbody>
+          <tr data-tip="The largest cohort by count, but the smallest by revenue contribution per user."><td>Retail (&lt;₹1L/mo)</td><td class="num">2,690</td><td class="num">85.7%</td><td class="num">₹34,200</td></tr>
+          <tr data-tip="Fast-growing segment — up from 210 users at launch. Watch as a leading indicator of retention."><td>Active retail (₹1L–10L/mo)</td><td class="num">330</td><td class="num">10.5%</td><td class="num">₹3.8L</td></tr>
+          <tr data-tip="High revenue concentration — these 98 users drive a disproportionate share of fee revenue."><td>HNI (₹10L–1Cr/mo)</td><td class="num">98</td><td class="num">3.1%</td><td class="num">₹28.4L</td></tr>
+          <tr data-tip="Institutional desks — relationship-managed directly, not through self-serve support."><td>Institutional (&gt;₹1Cr/mo)</td><td class="num">22</td><td class="num">0.7%</td><td class="num">₹2.1Cr</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead">Top cities by active users</div>
+      <table class="data">
+        <tbody>
+          <tr><td>Mumbai</td><td class="num">18.4%</td></tr>
+          <tr><td>Bengaluru</td><td class="num">15.1%</td></tr>
+          <tr><td>Delhi NCR</td><td class="num">13.6%</td></tr>
+          <tr><td>Hyderabad</td><td class="num">8.9%</td></tr>
+          <tr><td>Pune + rest of India</td><td class="num">44.0%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;padding:18px 20px 14px;">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Revenue — detailed breakdown</div>
+        <div class="panel-sub" id="revDetailSub">Last 24 hours vs. cost base, ₹ lakh</div>
+      </div>
+      <div class="more-wrap">
+        <button class="more-btn" data-menu="m8">⋯</button>
+        <div class="more-menu" id="m8">
+          <button data-toast="Revenue breakdown exported as CSV">Export as CSV</button>
+          <button data-toast="Opening margin trend over time">View margin trend</button>
+          <div class="divider"></div>
+          <button data-toast="Added to CEO monthly report">Add to CEO report</button>
+        </div>
+      </div>
+    </div>
+    <table class="data" id="revenueTable">
+      <thead>
+        <tr><th>Line item</th><th class="num">Amount (₹L)</th><th class="num">% of gross</th><th class="num">Trend</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Spot trading fees (maker + taker)</td><td class="num" data-base="21.8">21.8</td><td class="num">56.5%</td><td class="num" style="color:var(--teal)">▲ 8%</td></tr>
+        <tr><td>Futures trading fees</td><td class="num" data-base="5.6">5.6</td><td class="num">14.5%</td><td class="num" style="color:var(--teal)">▲ 12%</td></tr>
+        <tr><td>Futures funding &amp; liquidation fees</td><td class="num" data-base="3.9">3.9</td><td class="num">10.1%</td><td class="num" style="color:var(--teal)">▲ 4%</td></tr>
+        <tr><td>Withdrawal fees (crypto + INR)</td><td class="num" data-base="5.4">5.4</td><td class="num">14.0%</td><td class="num" style="color:var(--red)">▼ 2%</td></tr>
+        <tr><td>Listing, API &amp; other fees</td><td class="num" data-base="1.9">1.9</td><td class="num">4.9%</td><td class="num" style="color:var(--text-dim)">flat</td></tr>
+        <tr class="total"><td>Gross revenue</td><td class="num" data-base="38.6" id="revGross">38.6</td><td class="num">100%</td><td class="num"></td></tr>
+        <tr><td>Less: liquidity / market-maker incentives</td><td class="num" data-base="-3.1">-3.1</td><td class="num">—</td><td class="num"></td></tr>
+        <tr><td>Less: payment gateway &amp; blockchain network costs</td><td class="num" data-base="-2.6">-2.6</td><td class="num">—</td><td class="num"></td></tr>
+        <tr><td>Less: compliance &amp; KYC vendor costs</td><td class="num" data-base="-1.7">-1.7</td><td class="num">—</td><td class="num"></td></tr>
+        <tr class="total"><td>Net revenue</td><td class="num" data-base="31.2" id="revNet">31.2</td><td class="num">80.8% margin</td><td class="num" style="color:var(--teal)" id="revNetTrend">▲ 5.4%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Profit &amp; loss statement</h2><span class="tag" id="pnlTag">Month 2 (last 30 days)</span></div>
+    <div class="filter-row" style="margin-bottom:0;">
+      <label>View
+        <select class="dd" id="pnlView">
+          <option value="MONTH2">Month 2 (last 30 days)</option>
+          <option value="LAUNCH">Since launch (cumulative, 42 days)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="panel" style="padding:18px 20px 16px;">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Income statement</div>
+        <div class="panel-sub">All figures in ₹ crore unless noted, with % of total revenue</div>
+      </div>
+      <div class="more-wrap">
+        <button class="more-btn" data-menu="mPnl">⋯</button>
+        <div class="more-menu" id="mPnl">
+          <button data-toast="P&amp;L exported as PDF">Export as PDF</button>
+          <button data-toast="Opening board-deck formatted version">Open board-deck version</button>
+          <div class="divider"></div>
+          <button data-toast="Added to CEO monthly report">Add to CEO report</button>
+        </div>
+      </div>
+    </div>
+    <table class="pnl" id="pnlTable">
+      <thead><tr><th>Line item</th><th class="num">Amount (₹Cr)</th><th class="num">% of revenue</th></tr></thead>
+      <tbody>
+        <tr class="group-head"><td colspan="3">Revenue</td></tr>
+        <tr><td class="indent">Spot + futures trading fees</td><td class="num" data-pnl="rev_trading">7.30</td><td class="num" data-pnl="rev_trading_pct">86.9%</td></tr>
+        <tr><td class="indent">Withdrawal, listing &amp; other fees</td><td class="num" data-pnl="rev_other">1.10</td><td class="num" data-pnl="rev_other_pct">13.1%</td></tr>
+        <tr class="subtotal"><td>Total revenue</td><td class="num" data-pnl="revenue">8.40</td><td class="num">100.0%</td></tr>
+
+        <tr class="group-head"><td colspan="3">Direct / variable costs</td></tr>
+        <tr><td class="indent">Market-maker &amp; liquidity incentives</td><td class="num" data-pnl="cogs_mm">-0.68</td><td class="num" data-pnl="cogs_mm_pct">-8.1%</td></tr>
+        <tr><td class="indent">Payment gateway &amp; blockchain network costs</td><td class="num" data-pnl="cogs_pg">-0.57</td><td class="num" data-pnl="cogs_pg_pct">-6.8%</td></tr>
+        <tr><td class="indent">KYC / AML verification costs</td><td class="num" data-pnl="cogs_kyc">-0.37</td><td class="num" data-pnl="cogs_kyc_pct">-4.4%</td></tr>
+        <tr class="subtotal"><td>Gross profit</td><td class="num" data-pnl="gross_profit">6.80</td><td class="num" data-pnl="gross_profit_pct">81.0%</td></tr>
+
+        <tr class="group-head"><td colspan="3">Operating expenses</td></tr>
+        <tr><td class="indent">People (salaries, ESOP, benefits)</td><td class="num" data-pnl="opex_people">-2.20</td><td class="num" data-pnl="opex_people_pct">-26.2%</td></tr>
+        <tr><td class="indent">Marketing &amp; user acquisition</td><td class="num" data-pnl="opex_marketing">-2.40</td><td class="num" data-pnl="opex_marketing_pct">-28.6%</td></tr>
+        <tr><td class="indent">Technology &amp; infrastructure</td><td class="num" data-pnl="opex_tech">-0.55</td><td class="num" data-pnl="opex_tech_pct">-6.5%</td></tr>
+        <tr><td class="indent">Compliance &amp; legal</td><td class="num" data-pnl="opex_compliance">-0.40</td><td class="num" data-pnl="opex_compliance_pct">-4.8%</td></tr>
+        <tr><td class="indent">General &amp; administrative</td><td class="num" data-pnl="opex_ga">-0.30</td><td class="num" data-pnl="opex_ga_pct">-3.6%</td></tr>
+        <tr class="subtotal"><td>Total operating expenses</td><td class="num" data-pnl="opex_total">-5.85</td><td class="num" data-pnl="opex_total_pct">-69.6%</td></tr>
+
+        <tr class="subtotal hero"><td>EBITDA</td><td class="num" data-pnl="ebitda">0.95</td><td class="num" data-pnl="ebitda_pct">11.3%</td></tr>
+
+        <tr><td class="indent">Depreciation &amp; amortization</td><td class="num" data-pnl="da">-0.12</td><td class="num" data-pnl="da_pct">-1.4%</td></tr>
+        <tr class="subtotal"><td>EBIT</td><td class="num" data-pnl="ebit">0.83</td><td class="num" data-pnl="ebit_pct">9.9%</td></tr>
+        <tr><td class="indent">Interest &amp; other income</td><td class="num" data-pnl="other_income">0.08</td><td class="num" data-pnl="other_income_pct">1.0%</td></tr>
+        <tr class="subtotal"><td>Profit before tax</td><td class="num" data-pnl="pbt">0.91</td><td class="num" data-pnl="pbt_pct">10.8%</td></tr>
+        <tr><td class="indent">Tax provision</td><td class="num" data-pnl="tax">-0.23</td><td class="num" data-pnl="tax_pct">-2.7%</td></tr>
+        <tr class="subtotal hero"><td>Net profit / (loss)</td><td class="num" data-pnl="net_profit">0.68</td><td class="num" data-pnl="net_profit_pct">8.1%</td></tr>
+      </tbody>
+    </table>
+    <div class="status-note" id="pnlNote" style="margin-top:12px;">EBITDA turned positive this month for the first time — driven by rising spot volume and a maturing fee mix, even as marketing spend stayed elevated to support growth.</div>
+
+    <div class="burn-grid" id="burnGrid">
+      <div class="burn-card"><div class="burn-label">Cash balance</div><div class="burn-value mono" id="burn-cash">₹18.5 Cr</div></div>
+      <div class="burn-card"><div class="burn-label">Net monthly burn</div><div class="burn-value mono" id="burn-rate">₹0 (EBITDA+)</div></div>
+      <div class="burn-card"><div class="burn-label">Runway at current rate</div><div class="burn-value mono" id="burn-runway">Self-sustaining</div></div>
+      <div class="burn-card"><div class="burn-label">Break-even month</div><div class="burn-value mono" id="burn-breakeven">Achieved — Month 2</div></div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Expenses &amp; vendors</h2><span class="tag">Operating cost base and key vendor relationships</span></div>
+  </div>
+  <div class="chart-grid even">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Opex by category</div>
+          <div class="panel-sub" id="opexCatSub">Month 2 (last 30 days), ₹ crore</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="mOpex">⋯</button>
+          <div class="more-menu" id="mOpex">
+            <button data-toast="Opex breakdown exported as CSV">Export as CSV</button>
+            <button data-toast="Opening headcount plan by function">View headcount plan</button>
+          </div>
+        </div>
+      </div>
+      <div style="position:relative;height:230px;">
+        <canvas id="opexChart" role="img" aria-label="Horizontal bar chart of monthly operating expenses by category: people 2.2 crore, marketing 2.4 crore, technology 0.55 crore, compliance and legal 0.4 crore, general and administrative 0.3 crore"></canvas>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Cost structure at a glance</div>
+          <div class="panel-sub">Share of total cost base (COGS + Opex)</div>
+        </div>
+      </div>
+      <div style="position:relative;height:230px;">
+        <canvas id="costMixChart" role="img" aria-label="Donut chart of total cost structure: marketing 27 percent, people 25 percent, market maker incentives 8 percent, payment and network costs 6 percent, technology 6 percent, KYC and AML 4 percent, compliance and legal 5 percent, general and administrative 3 percent"></canvas>
+      </div>
+      <div class="legend-row" style="margin-top:10px;margin-bottom:0;">
+        <span><span class="dot" style="background:#D8A94E"></span>Marketing 27%</span>
+        <span><span class="dot" style="background:#6C7CF0"></span>People 25%</span>
+        <span><span class="dot" style="background:#29C7A0"></span>Direct costs 18%</span>
+        <span><span class="dot" style="background:#E8A33D"></span>Tech/compliance/G&amp;A 20%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;padding:18px 20px 14px;">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">Vendor register</div>
+        <div class="panel-sub">Active contracts and monthly cost commitments</div>
+      </div>
+      <div class="more-wrap">
+        <button class="more-btn" data-menu="mVendor">⋯</button>
+        <div class="more-menu" id="mVendor">
+          <button data-toast="Vendor register exported as CSV">Export as CSV</button>
+          <button data-toast="Opening full contract documents">View contract documents</button>
+          <div class="divider"></div>
+          <button data-toast="Flagged 2 renewals for CFO review">Flag renewals for review</button>
+        </div>
+      </div>
+    </div>
+    <div class="filter-row">
+      <label>Category
+        <select class="dd" id="vendorCatFilter">
+          <option value="all">All categories</option>
+          <option value="Technology">Technology</option>
+          <option value="Compliance">Compliance &amp; legal</option>
+          <option value="Marketing">Marketing</option>
+          <option value="People">People &amp; operations</option>
+          <option value="G&amp;A">General &amp; admin</option>
+        </select>
+      </label>
+      <label>Status
+        <select class="dd" id="vendorStatusFilter">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="renewal">Renewal due</option>
+          <option value="negotiation">Under negotiation</option>
+        </select>
+      </label>
+    </div>
+    <table class="data" id="vendorTable">
+      <thead>
+        <tr><th>Vendor / service</th><th>Category</th><th class="num">Monthly cost</th><th class="num">% of opex</th><th>Contract</th><th>Renewal</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr class="vrow" data-cat="Technology" data-status="active" data-tip="Primary trading engine and matching infra hosting — multi-AZ deployment for uptime."><td>Cloud infrastructure &amp; hosting</td><td>Technology</td><td class="num">₹28.0L</td><td class="num">4.8%</td><td>Annual, auto-renew</td><td>Mar 2027</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="Compliance" data-status="renewal" data-tip="Document + liveness verification vendor. Backlog issues this month are partly tied to this vendor's turnaround time."><td>KYC / AML verification platform</td><td>Compliance</td><td class="num">₹19.5L</td><td class="num">3.3%</td><td>Annual</td><td>18 days</td><td><span class="vstat renewal">Renewal due</span></td></tr>
+        <tr class="vrow" data-cat="Marketing" data-status="active" data-tip="Performance marketing agency retainer covering paid social and app-install campaigns."><td>Performance marketing agency</td><td>Marketing</td><td class="num">₹95.0L</td><td class="num">16.2%</td><td>Quarterly</td><td>Sep 2026</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="Marketing" data-status="negotiation" data-tip="Renewing at a higher rate card — currently negotiating a volume-based discount given exchange growth."><td>Influencer &amp; creator partnerships</td><td>Marketing</td><td class="num">₹42.0L</td><td class="num">7.2%</td><td>Campaign-based</td><td>Ongoing</td><td><span class="vstat negotiation">Under negotiation</span></td></tr>
+        <tr class="vrow" data-cat="Technology" data-status="active" data-tip="Real-time price feed and market data aggregation across global exchanges."><td>Market data &amp; price feed provider</td><td>Technology</td><td class="num">₹9.0L</td><td class="num">1.5%</td><td>Annual</td><td>Jan 2027</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="Technology" data-status="active" data-tip="Wallet infrastructure security audits and penetration testing, run quarterly."><td>Security audit &amp; penetration testing</td><td>Technology</td><td class="num">₹12.0L</td><td class="num">2.1%</td><td>Quarterly</td><td>Oct 2026</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="Compliance" data-status="active" data-tip="External legal counsel retainer covering regulatory filings and contract review."><td>Legal counsel — retainer</td><td>Compliance</td><td class="num">₹14.0L</td><td class="num">2.4%</td><td>Monthly retainer</td><td>Rolling</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="Compliance" data-status="renewal" data-tip="Statutory audit firm — annual engagement renews alongside the fiscal year filing cycle."><td>Statutory auditor</td><td>Compliance</td><td class="num">₹6.5L</td><td class="num">1.1%</td><td>Annual</td><td>24 days</td><td><span class="vstat renewal">Renewal due</span></td></tr>
+        <tr class="vrow" data-cat="People" data-status="active" data-tip="Payroll processing, benefits administration and compliance filings for all employees."><td>Payroll &amp; HR platform</td><td>People</td><td class="num">₹3.2L</td><td class="num">0.5%</td><td>Annual</td><td>Jun 2027</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="People" data-status="active" data-tip="Helpdesk and live chat tooling for the customer support team."><td>Customer support platform</td><td>People</td><td class="num">₹4.8L</td><td class="num">0.8%</td><td>Annual</td><td>Nov 2026</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="G&amp;A" data-status="active" data-tip="Directors and officers plus cyber liability coverage — reviewed annually with the board."><td>Insurance (D&amp;O + cyber liability)</td><td>G&amp;A</td><td class="num">₹7.0L</td><td class="num">1.2%</td><td>Annual</td><td>Feb 2027</td><td><span class="vstat active">Active</span></td></tr>
+        <tr class="vrow" data-cat="G&amp;A" data-status="negotiation" data-tip="Office lease renewal under negotiation as the team outgrows the current space."><td>Office lease — Mumbai (BKC)</td><td>G&amp;A</td><td class="num">₹11.0L</td><td class="num">1.9%</td><td>3-year lease</td><td>Under review</td><td><span class="vstat negotiation">Under negotiation</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Pricing &amp; fee schedule</h2><span class="tag">Current live pricing, all figures per trade unless noted</span></div>
+    <div class="seg-toggle" id="pricingSeg">
+      <button class="seg-btn active" data-cur="INR">₹ INR</button>
+      <button class="seg-btn" data-cur="USDT">$ USDT</button>
+    </div>
+  </div>
+  <div class="two-col-tables">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Spot trading — volume-tiered fees</div>
+          <div class="panel-sub">Based on trailing 30-day trading volume</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m9">⋯</button>
+          <div class="more-menu" id="m9">
+            <button data-toast="Fee schedule exported as PDF">Export as PDF</button>
+            <button data-toast="Opening fee tier editor">Edit tier thresholds</button>
+          </div>
+        </div>
+      </div>
+      <table class="data">
+        <thead><tr><th>Tier</th><th class="num" id="tierVolHead">30d volume (₹)</th><th class="num">Maker</th><th class="num">Taker</th></tr></thead>
+        <tbody id="tierTableBody">
+          <tr><td><span class="pill gold">Tier 1</span></td><td class="num" data-inr="&lt; ₹5L" data-usdt="&lt; $6,000">&lt; ₹5L</td><td class="num">0.15%</td><td class="num">0.25%</td></tr>
+          <tr><td><span class="pill gold">Tier 2</span></td><td class="num" data-inr="₹5L – ₹25L" data-usdt="$6,000 – $30,000">₹5L – ₹25L</td><td class="num">0.12%</td><td class="num">0.20%</td></tr>
+          <tr><td><span class="pill gold">Tier 3</span></td><td class="num" data-inr="₹25L – ₹1Cr" data-usdt="$30,000 – $120,000">₹25L – ₹1Cr</td><td class="num">0.10%</td><td class="num">0.18%</td></tr>
+          <tr><td><span class="pill teal">Tier 4</span></td><td class="num" data-inr="₹1Cr – ₹5Cr" data-usdt="$120,000 – $600,000">₹1Cr – ₹5Cr</td><td class="num">0.07%</td><td class="num">0.14%</td></tr>
+          <tr><td><span class="pill teal">Tier 5 (VIP)</span></td><td class="num" data-inr="&gt; ₹5Cr" data-usdt="&gt; $600,000">&gt; ₹5Cr</td><td class="num">0.03%</td><td class="num">0.10%</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead">Futures trading</div>
+      <table class="data">
+        <tbody>
+          <tr><td>Maker fee</td><td class="num">0.02%</td></tr>
+          <tr><td>Taker fee</td><td class="num">0.05%</td></tr>
+          <tr><td>Funding rate settlement</td><td class="num">Every 8 hrs, market-driven</td></tr>
+          <tr><td>Liquidation fee</td><td class="num">0.50% of position</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Deposits, withdrawals &amp; other fees</div>
+          <div class="panel-sub">Flat fees, charged per transaction</div>
+        </div>
+        <div class="more-wrap">
+          <button class="more-btn" data-menu="m10">⋯</button>
+          <div class="more-menu" id="m10">
+            <button data-toast="Fee schedule exported as PDF">Export as PDF</button>
+            <button data-toast="Opening network fee monitor">View live network fees</button>
+          </div>
+        </div>
+      </div>
+      <table class="data">
+        <thead><tr><th>Type</th><th class="num">Deposit</th><th class="num">Withdrawal</th></tr></thead>
+        <tbody>
+          <tr><td>INR (bank transfer / UPI)</td><td class="num">Free</td><td class="num">₹0 up to 3/mo, then ₹10</td></tr>
+          <tr><td>BTC</td><td class="num">Free</td><td class="num">0.0004 BTC</td></tr>
+          <tr><td>ETH</td><td class="num">Free</td><td class="num">0.003 ETH</td></tr>
+          <tr><td>USDT (TRC-20)</td><td class="num">Free</td><td class="num">1 USDT</td></tr>
+          <tr><td>Other ERC-20 tokens</td><td class="num">Free</td><td class="num">Network fee + 0.0015 ETH</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead">Regulatory deductions (India)</div>
+      <table class="data">
+        <tbody>
+          <tr><td>TDS on transfer of VDA (Sec 194S)</td><td class="num">1% of trade value</td></tr>
+          <tr><td>GST on trading fees</td><td class="num">18%, included in fee</td></tr>
+          <tr><td>Income tax on gains</td><td class="num">Flat 30% + surcharge/cess, self-filed by user</td></tr>
+        </tbody>
+      </table>
+      <div class="subhead">Other platform fees</div>
+      <table class="data">
+        <tbody>
+          <tr><td>New token listing application</td><td class="num">₹15–40L, case-by-case</td></tr>
+          <tr><td>API access — standard</td><td class="num">Free, rate-limited</td></tr>
+          <tr><td>API access — institutional</td><td class="num">₹50,000/mo, dedicated limits</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Risk, compliance &amp; trust</h2><span class="tag">Snapshot, updated hourly</span></div>
+    <div class="more-wrap">
+      <button class="more-btn" data-menu="m11">⋯</button>
+      <div class="more-menu" id="m11">
+        <button data-toast="Compliance snapshot exported as PDF">Export snapshot as PDF</button>
+        <button data-toast="Opening full audit trail">View audit trail</button>
+        <div class="divider"></div>
+        <button data-toast="Escalated 2 items to compliance lead">Escalate open items</button>
+      </div>
+    </div>
+  </div>
+  <div class="status-grid">
+    <div class="status-card watch" data-tip="Backlog grew from 1,240 last week. Root cause: manual review queue understaffed for the recent sign-up spike.">
+      <div class="status-top"><span class="status-title">KYC verification backlog</span><span class="status-chip watch">Watch</span></div>
+      <div class="status-value mono">1,840</div>
+      <div class="status-note">Avg. wait 19 hrs — target under 12 hrs</div>
+    </div>
+    <div class="status-card ok" data-tip="21 of 23 alerts are low-severity velocity flags (multiple small trades). 2 high-risk flags relate to a single wallet cluster.">
+      <div class="status-top"><span class="status-title">AML / transaction alerts</span><span class="status-chip ok">Normal</span></div>
+      <div class="status-value mono">23 open</div>
+      <div class="status-note">2 flagged high-risk, under review</div>
+    </div>
+    <div class="status-card ok" data-tip="Registered with FIU-IND since pre-launch. No show-cause notices on file. Next filing covers Q2 transaction reporting.">
+      <div class="status-top"><span class="status-title">FIU-IND registration</span><span class="status-chip ok">Active</span></div>
+      <div class="status-value mono">Compliant</div>
+      <div class="status-note">Next periodic filing due in 34 days</div>
+    </div>
+    <div class="status-card watch" data-tip="Variance traced mostly to peer-to-peer settled trades where TDS attribution logic needs a fix — finance and engineering are jointly reviewing.">
+      <div class="status-top"><span class="status-title">1% TDS deduction accuracy</span><span class="status-chip watch">Watch</span></div>
+      <div class="status-value mono">96.4%</div>
+      <div class="status-note">3.6% reconciliation variance under audit</div>
+    </div>
+    <div class="status-card ok" data-tip="104% means reserves exceed customer liabilities by 4% — a healthy buffer for a 42-day-old exchange. Verified via last third-party audit.">
+      <div class="status-top"><span class="status-title">Proof-of-reserves ratio</span><span class="status-chip ok">Healthy</span></div>
+      <div class="status-value mono">104%</div>
+      <div class="status-note">Reserves vs. customer liabilities, last audit</div>
+    </div>
+    <div class="status-card alert" data-tip="Both breaching cases are above ₹50L and require dual sign-off from compliance and finance — currently awaiting the second signature.">
+      <div class="status-top"><span class="status-title">Large withdrawal reviews</span><span class="status-chip alert">Attention</span></div>
+      <div class="status-value mono">7 pending</div>
+      <div class="status-note">2 exceed 24-hr SLA for manual clearance</div>
+    </div>
+    <div class="status-card ok" data-tip="Automated reconciliation runs every 4 hours across hot and cold wallets. No unexplained variance in the last 30 days.">
+      <div class="status-top"><span class="status-title">Wallet reconciliation</span><span class="status-chip ok">Matched</span></div>
+      <div class="status-value mono">100%</div>
+      <div class="status-note">Hot + cold wallet balances tied out</div>
+    </div>
+    <div class="status-card watch" data-tip="Miss driven mostly by KYC-related tickets — resolving the verification backlog above should lift this metric directly.">
+      <div class="status-top"><span class="status-title">Customer support SLA</span><span class="status-chip watch">Watch</span></div>
+      <div class="status-value mono">82%</div>
+      <div class="status-note">Target 90% resolved within 24 hrs</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Platform &amp; operational health</h2><span class="tag">Real-time infra signals</span></div>
+    <div class="more-wrap">
+      <button class="more-btn" data-menu="m12">⋯</button>
+      <div class="more-menu" id="m12">
+        <button data-toast="Ops health exported as PDF">Export snapshot as PDF</button>
+        <button data-toast="Opening incident history">View incident history</button>
+      </div>
+    </div>
+  </div>
+  <div class="status-grid">
+    <div class="status-card ok" data-tip="30-day uptime of 99.94% equals roughly 26 minutes of downtime — within the internal SLA of 99.9%.">
+      <div class="status-top"><span class="status-title">API / platform uptime</span><span class="status-chip ok">Stable</span></div>
+      <div class="status-value mono">99.94%</div>
+      <div class="status-note">Trailing 30 days</div>
+    </div>
+    <div class="status-card ok" data-tip="P95 latency has improved from 68ms at launch to 42ms after last month's matching engine optimization.">
+      <div class="status-top"><span class="status-title">Order matching latency</span><span class="status-chip ok">Fast</span></div>
+      <div class="status-value mono">42 ms</div>
+      <div class="status-note">P95, spot order book</div>
+    </div>
+    <div class="status-card watch" data-tip="Crash spike traced to the Android app's chart-rendering module on older devices — fix is in this week's release.">
+      <div class="status-top"><span class="status-title">Mobile app crash rate</span><span class="status-chip watch">Watch</span></div>
+      <div class="status-value mono">0.8%</div>
+      <div class="status-note">Above 0.5% internal threshold</div>
+    </div>
+    <div class="status-card ok" data-tip="Failures are almost entirely bank-side UPI timeouts during peak hours, not platform-side errors.">
+      <div class="status-top"><span class="status-title">Deposit / withdrawal success</span><span class="status-chip ok">Healthy</span></div>
+      <div class="status-value mono">99.1%</div>
+      <div class="status-note">INR + crypto rails combined</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="head-left"><h2>Recommended monitoring cadence</h2><span class="tag">What the CEO should watch, and how often</span></div>
+  </div>
+  <div class="panel" style="padding:8px 20px 4px;">
+    <table class="monitor">
+      <thead>
+        <tr>
+          <th style="width:26%">Metric</th>
+          <th style="width:12%">Cadence</th>
+          <th style="width:16%">Owner</th>
+          <th>Why it matters at this stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="metric-name">Trading volume &amp; active traders</div><div class="metric-sub">Spot + futures split</div></td>
+          <td><span class="cadence-chip daily">Daily</span></td>
+          <td>Growth / Product</td>
+          <td>Core signal of whether the exchange has product-market fit early on. Watch for volume concentrated in a handful of wallets — a sign of wash trading rather than organic activity, which regulators and market-makers both scrutinize on new exchanges.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">KYC backlog &amp; completion rate</div><div class="metric-sub">Threshold: <span class="threshold">&gt;24 hr wait</span></div></td>
+          <td><span class="cadence-chip daily">Daily</span></td>
+          <td>Compliance / Ops</td>
+          <td>A slow or broken KYC funnel is the single biggest silent killer of new-exchange growth — users who sign up but can't get verified simply leave and don't come back.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Proof-of-reserves &amp; wallet reconciliation</div><div class="metric-sub">Threshold: <span class="threshold">&lt;100% coverage</span></div></td>
+          <td><span class="cadence-chip daily">Daily</span></td>
+          <td>Finance / Security</td>
+          <td>For a brand-new exchange, solvency trust is existential — one reconciliation gap or reserve shortfall, even briefly, can trigger irreversible reputational damage if it leaks.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">AML alerts &amp; large withdrawal queue</div><div class="metric-sub">Threshold: <span class="threshold">SLA &gt;24 hr</span></div></td>
+          <td><span class="cadence-chip daily">Daily</span></td>
+          <td>Compliance / Risk</td>
+          <td>Early-stage exchanges are disproportionately targeted for money-laundering testing and fraud probing before controls are battle-tested. A backlog here is a direct regulatory exposure.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Platform uptime &amp; matching latency</div><div class="metric-sub">Threshold: <span class="threshold">&lt;99.9% uptime</span></div></td>
+          <td><span class="cadence-chip daily">Daily</span></td>
+          <td>Engineering</td>
+          <td>Downtime during volatile price moves is when new exchanges lose trader trust permanently — traders remember the day they couldn't exit a position.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Liquidity depth / bid-ask spread</div><div class="metric-sub">By pair, vs. competitor benchmarks</div></td>
+          <td><span class="cadence-chip weekly">Weekly</span></td>
+          <td>Trading / Market Ops</td>
+          <td>Thin books on smaller pairs (e.g. BAT, MATIC) drive slippage and push serious traders to competitors. Decide market-maker incentives or pair de-listings from this view.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Revenue mix &amp; unit economics</div><div class="metric-sub">Fee revenue per active trader</div></td>
+          <td><span class="cadence-chip weekly">Weekly</span></td>
+          <td>Finance</td>
+          <td>Confirms the business isn't over-reliant on one fee line (e.g. one large futures desk) that could churn and take a disproportionate share of revenue with it.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Customer support SLA &amp; top complaint themes</div></td>
+          <td><span class="cadence-chip weekly">Weekly</span></td>
+          <td>Customer Ops</td>
+          <td>In the first months, support tickets are the earliest, cheapest signal of a product or trust problem before it shows up in churn data.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Regulatory filing calendar</div><div class="metric-sub">FIU-IND, TDS remittance, GST</div></td>
+          <td><span class="cadence-chip monthly">Monthly</span></td>
+          <td>Legal / Compliance</td>
+          <td>India's crypto compliance regime (FIU-IND registration, 1% TDS on trades, income tax reporting) is still evolving — missed filings are a direct threat to the license to operate.</td>
+        </tr>
+        <tr>
+          <td><div class="metric-name">Cohort retention &amp; reactivation</div><div class="metric-sub">D7 / D30 active</div></td>
+          <td><span class="cadence-chip monthly">Monthly</span></td>
+          <td>Product / Growth</td>
+          <td>Early sign-up spikes (marketing pushes, listings) can mask whether users actually stay. Retention curves tell the CEO if growth is durable or borrowed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    <span>BitDelta India · Executive dashboard prototype · illustrative data for planning purposes</span>
+    <span>Prepared for CEO review</span>
+  </div>
+
+</div>
+
+<div class="ghost-tip" id="ghostTip"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  /* ================= TICKER ================= */
+  const tickerData = [
+    {pair:'BTC/INR', price:'₹92,14,320', dir:'up', chg:'+2.4%'},
+    {pair:'ETH/INR', price:'₹3,08,940', dir:'up', chg:'+1.1%'},
+    {pair:'USDT/INR', price:'₹87.42', dir:'down', chg:'-0.03%'},
+    {pair:'BAT/USDT', price:'$0.2148', dir:'up', chg:'+3.8%'},
+    {pair:'MATIC/INR', price:'₹61.20', dir:'down', chg:'-1.6%'},
+    {pair:'SOL/INR', price:'₹14,880', dir:'up', chg:'+4.2%'},
+  ];
+  const track = document.getElementById('tickerTrack');
+  const buildTicker = () => tickerData.map(t => `
+    <span class="ticker-item">
+      <span class="pair">${t.pair}</span>
+      <span class="price">${t.price}</span>
+      <span class="${t.dir}">${t.dir==='up' ? '▲' : '▼'} ${t.chg}</span>
+    </span>`).join('');
+  track.innerHTML = buildTicker() + buildTicker();
+
+  /* ================= TOAST ================= */
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 2400);
+  }
+
+  /* ================= MORE-OPTIONS MENUS ================= */
+  document.querySelectorAll('.more-btn').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const menu = document.getElementById(btn.dataset.menu);
+      const isOpen = menu.classList.contains('open');
+      document.querySelectorAll('.more-menu.open').forEach(m=>m.classList.remove('open'));
+      if(!isOpen) menu.classList.add('open');
+    });
+  });
+  document.querySelectorAll('.more-menu button[data-toast]').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      showToast(b.dataset.toast);
+      document.querySelectorAll('.more-menu.open').forEach(m=>m.classList.remove('open'));
+    });
+  });
+  document.addEventListener('click', ()=> document.querySelectorAll('.more-menu.open').forEach(m=>m.classList.remove('open')));
+
+  /* ================= GHOST TOOLTIP ================= */
+  const ghostTip = document.getElementById('ghostTip');
+  function bindGhostTip(el, html){
+    el.addEventListener('mouseenter', ()=>{
+      ghostTip.innerHTML = html;
+      ghostTip.classList.add('show');
+    });
+    el.addEventListener('mousemove', (e)=>{
+      const pad = 16;
+      let x = e.clientX + pad, y = e.clientY + pad;
+      const rect = ghostTip.getBoundingClientRect();
+      if(x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+      if(y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+      ghostTip.style.left = x + 'px';
+      ghostTip.style.top = y + 'px';
+    });
+    el.addEventListener('mouseleave', ()=> ghostTip.classList.remove('show'));
+  }
+  // plain data-tip text elements (status cards, table rows)
+  document.querySelectorAll('[data-tip]').forEach(el=>{
+    bindGhostTip(el, `<div class="tip-row" style="color:var(--text)">${el.dataset.tip}</div>`);
+  });
+
+  /* ================= RANGE DATA ================= */
+  const RANGES = {
+    '24H': {
+      tagKpi:'vs. prior 24 hours', tagGrowth:'Last 24 hours', revSub:'Last 24 hours, by source',
+      revDetailSub:'Last 24 hours vs. cost base, ₹ lakh', pairSub:'Top 8 pairs, last 24 hours',
+      volume:{total:'₹18.4 Cr', spot:'₹12.6 Cr', fut:'₹5.8 Cr', delta:'▲ 6.2% vs yesterday', deltaClass:'pos'},
+      traders:{total:'3,140', retail:'2,870', hni:'270', delta:'▲ 4.8%', deltaClass:'pos'},
+      signups:{total:'612', organic:'58%', paid:'42%', delta:'▼ 11% vs 7d avg', deltaClass:'neg'},
+      kyc:{total:'68%', auto:'74%', manual:'26%', delta:'of sign-ups, last 7d', deltaClass:'neu'},
+      aum:{total:'₹142 Cr', inr:'₹38 Cr', crypto:'₹104 Cr', delta:'▲ 2.1%', deltaClass:'pos'},
+      revenue:{total:'₹31.2 L', gross:'₹38.6 L', costs:'-₹7.4 L', delta:'▲ 5.4%', deltaClass:'pos'},
+      revScale:1, pairVolScale:1, pairTraderScale:1,
+      chartLabels: Array.from({length:24}, (_,i)=>`${i}:00`),
+      chartSpot:[0.42,0.38,0.35,0.33,0.31,0.34,0.40,0.52,0.58,0.61,0.55,0.60,0.64,0.58,0.56,0.60,0.63,0.68,0.72,0.66,0.58,0.52,0.47,0.44],
+      chartFut:[0.19,0.17,0.16,0.15,0.14,0.16,0.19,0.24,0.27,0.28,0.25,0.27,0.29,0.27,0.26,0.28,0.29,0.31,0.33,0.30,0.27,0.24,0.21,0.20]
+    },
+    '7D': {
+      tagKpi:'vs. prior 7 days', tagGrowth:'Last 7 days', revSub:'Last 7 days, by source',
+      revDetailSub:'Last 7 days vs. cost base, ₹ lakh', pairSub:'Top 8 pairs, last 7 days',
+      volume:{total:'₹122 Cr', spot:'₹83 Cr', fut:'₹39 Cr', delta:'▲ 9.4% vs prior week', deltaClass:'pos'},
+      traders:{total:'9,850', retail:'9,000', hni:'850', delta:'▲ 7.1%', deltaClass:'pos'},
+      signups:{total:'4,290', organic:'55%', paid:'45%', delta:'▲ 3.2% vs prior week', deltaClass:'pos'},
+      kyc:{total:'71%', auto:'76%', manual:'24%', delta:'of sign-ups, last 7d', deltaClass:'neu'},
+      aum:{total:'₹142 Cr', inr:'₹40 Cr', crypto:'₹102 Cr', delta:'▲ 6.8% vs 7 days ago', deltaClass:'pos'},
+      revenue:{total:'₹1.98 Cr', gross:'₹2.44 Cr', costs:'-₹0.46 Cr', delta:'▲ 7.8%', deltaClass:'pos'},
+      revScale:6.35, pairVolScale:6.63, pairTraderScale:3.14,
+      chartLabels:['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7'],
+      chartSpot:[10.9,11.4,11.8,11.6,12.1,12.4,12.6],
+      chartFut:[5.6,5.7,5.8,5.6,5.7,5.8,5.8]
+    },
+    '30D': {
+      tagKpi:'vs. prior 30 days', tagGrowth:'Trailing 30 days', revSub:'Last 30 days, by source',
+      revDetailSub:'Last 30 days vs. cost base, ₹ lakh', pairSub:'Top 8 pairs, last 30 days',
+      volume:{total:'₹412 Cr', spot:'₹277 Cr', fut:'₹135 Cr', delta:'▲ 22% vs prior 30d', deltaClass:'pos'},
+      traders:{total:'22,400', retail:'20,470', hni:'1,930', delta:'▲ 19%', deltaClass:'pos'},
+      signups:{total:'15,800', organic:'53%', paid:'47%', delta:'▲ 14% vs prior 30d', deltaClass:'pos'},
+      kyc:{total:'74%', auto:'78%', manual:'22%', delta:'of sign-ups, last 30d', deltaClass:'neu'},
+      aum:{total:'₹142 Cr', inr:'₹38 Cr', crypto:'₹104 Cr', delta:'▲ 34% vs 30 days ago', deltaClass:'pos'},
+      revenue:{total:'₹6.80 Cr', gross:'₹8.40 Cr', costs:'-₹1.60 Cr', delta:'▲ 21%', deltaClass:'pos'},
+      revScale:21.8, pairVolScale:22.39, pairTraderScale:7.13,
+      chartLabels: Array.from({length:30}, (_,i)=>`D${i+1}`),
+      chartSpot:[6.1,6.4,6.0,6.8,7.1,6.9,7.4,7.8,7.6,8.1,8.4,8.0,8.6,9.1,8.9,9.4,9.8,9.6,10.1,10.4,10.0,10.6,11.1,10.9,11.4,11.8,11.6,12.1,12.4,12.6],
+      chartFut:[3.0,3.2,3.1,3.4,3.6,3.5,3.8,4.0,3.9,4.2,4.4,4.1,4.5,4.8,4.6,4.9,5.2,5.0,5.4,5.6,5.3,5.6,5.8,5.6,5.7,5.8,5.6,5.7,5.8,5.8]
+    },
+    'LAUNCH': {
+      tagKpi:'cumulative since Day 1', tagGrowth:'Since launch (42 days)', revSub:'Since launch, by source',
+      revDetailSub:'Since launch vs. cost base, ₹ lakh', pairSub:'Top 8 pairs, since launch',
+      volume:{total:'₹480 Cr', spot:'₹323 Cr', fut:'₹157 Cr', delta:'Grown from ₹0 on Day 1', deltaClass:'neu'},
+      traders:{total:'31,400', retail:'28,700', hni:'2,700', delta:'Cumulative unique traders', deltaClass:'neu'},
+      signups:{total:'24,600', organic:'55%', paid:'45%', delta:'Cumulative since launch', deltaClass:'neu'},
+      kyc:{total:'71%', auto:'76%', manual:'24%', delta:'of all sign-ups to date', deltaClass:'neu'},
+      aum:{total:'₹142 Cr', inr:'₹38 Cr', crypto:'₹104 Cr', delta:'Grown from ₹0 at launch', deltaClass:'neu'},
+      revenue:{total:'₹9.60 Cr', gross:'₹11.8 Cr', costs:'-₹2.2 Cr', delta:'Cumulative, 42 days', deltaClass:'neu'},
+      revScale:30.77, pairVolScale:26.09, pairTraderScale:10.0,
+      chartLabels: ['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6'],
+      chartSpot:[38,52,61,68,72,80],
+      chartFut:[18,24,29,32,35,38]
+    }
+  };
+
+  const kFields = ['volume','traders','signups','kyc','aum','revenue'];
+  const breakupMap = {
+    volume:['kb-volume-spot','kb-volume-fut','spot','fut'],
+    traders:['kb-traders-retail','kb-traders-hni','retail','hni'],
+    signups:['kb-signups-organic','kb-signups-paid','organic','paid'],
+    kyc:['kb-kyc-auto','kb-kyc-manual','auto','manual'],
+    aum:['kb-aum-inr','kb-aum-crypto','inr','crypto'],
+    revenue:['kb-revenue-gross','kb-revenue-costs','gross','costs']
+  };
+
+  let currentSeries = 'combined';
+  let volumeChart, funnelChart, revenueChart, channelChart, liquidityChart, opexChart, costMixChart;
+
+  function applyRange(key){
+    const d = RANGES[key];
+    document.getElementById('kpiRangeTag').textContent = d.tagKpi;
+    document.getElementById('growthRangeTag').textContent = d.tagGrowth;
+    document.getElementById('revCompSub').textContent = d.revSub;
+    document.getElementById('revDetailSub').textContent = d.revDetailSub;
+    document.getElementById('pairBreakdownSub').textContent = d.pairSub;
+
+    kFields.forEach(f=>{
+      document.getElementById('kv-'+f).textContent = d[f].total;
+      const dEl = document.getElementById('kd-'+f);
+      dEl.textContent = d[f].delta;
+      dEl.className = 'kpi-delta ' + d[f].deltaClass;
+      const bm = breakupMap[f];
+      document.getElementById(bm[0]).textContent = d[f][bm[2]];
+      document.getElementById(bm[1]).textContent = d[f][bm[3]];
+    });
+
+    // revenue detail table
+    document.querySelectorAll('#revenueTable tbody tr td[data-base]').forEach(td=>{
+      const base = parseFloat(td.dataset.base);
+      const val = (base * d.revScale);
+      td.textContent = (base < 0 ? '-' : '') + Math.abs(val).toFixed(1);
+    });
+    document.getElementById('revNetTrend').textContent = d.revenue.delta.startsWith('Cumulative') ? '—' : d.revenue.delta;
+
+    // revenue composition legend — absolute value + percentage, formatted per scale
+    const fmtAmt = (base)=>{
+      const val = base * d.revScale;
+      return val >= 100 ? '₹' + (val/100).toFixed(2) + 'Cr' : '₹' + val.toFixed(1) + 'L';
+    };
+    document.getElementById('lg-trading').textContent = 'Trading fees ' + fmtAmt(21.8+5.6) + ' · 71%';
+    document.getElementById('lg-withdrawal').textContent = 'Withdrawal ' + fmtAmt(5.4) + ' · 14%';
+    document.getElementById('lg-funding').textContent = 'Futures funding ' + fmtAmt(3.9) + ' · 10%';
+    document.getElementById('lg-other').textContent = 'Listing/other ' + fmtAmt(1.9) + ' · 5%';
+
+    // pair breakdown table
+    document.querySelectorAll('#pairTable tbody tr td[data-fmt="cr"]').forEach(td=>{
+      const base = parseFloat(td.dataset.base);
+      td.textContent = '₹' + (base * d.pairVolScale).toFixed(1) + ' Cr';
+    });
+    document.querySelectorAll('#pairTable tbody tr td[data-fmt="int"]').forEach(td=>{
+      const base = parseFloat(td.dataset.base);
+      td.textContent = Math.round(base * d.pairTraderScale).toLocaleString('en-IN');
+    });
+    document.getElementById('pairTotalVol').textContent = d.volume.total;
+    document.getElementById('pairTotalTraders').textContent = d.traders.total;
+
+    // volume chart
+    updateVolumeChart(d, currentSeries);
+
+    document.querySelectorAll('.range-btn').forEach(b=> b.classList.toggle('active', b.dataset.range===key));
+  }
+
+  document.getElementById('rangeSelector').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.range-btn');
+    if(!btn) return;
+    applyRange(btn.dataset.range);
+  });
+
+  /* ================= VOLUME CHART (range + series aware) ================= */
+  function updateVolumeChart(d, series){
+    const showSpot = series==='combined' || series==='spot';
+    const showFut = series==='combined' || series==='futures';
+    volumeChart.data.labels = d.chartLabels;
+    volumeChart.data.datasets[0].data = showSpot ? d.chartSpot : [];
+    volumeChart.data.datasets[1].data = showFut ? d.chartFut : [];
+    volumeChart.data.datasets[0].hidden = !showSpot;
+    volumeChart.data.datasets[1].hidden = !showFut;
+    volumeChart.update();
+  }
+  document.getElementById('volSeg').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.seg-btn');
+    if(!btn) return;
+    document.querySelectorAll('#volSeg .seg-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentSeries = btn.dataset.series;
+    const activeRangeKey = document.querySelector('.range-btn.active').dataset.range;
+    updateVolumeChart(RANGES[activeRangeKey], currentSeries);
+  });
+
+  /* ================= USER BASE VIEW TOGGLE ================= */
+  document.getElementById('userSeg').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.seg-btn');
+    if(!btn) return;
+    document.querySelectorAll('#userSeg .seg-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const showChannel = btn.dataset.view === 'channel';
+    document.getElementById('channelView').style.display = showChannel ? '' : 'none';
+    document.getElementById('tierView').style.display = showChannel ? 'none' : '';
+  });
+
+  /* ================= PROFIT & LOSS ================= */
+  const PNL = {
+    MONTH2: {
+      tag:'Month 2 (last 30 days)', opexSub:'Month 2 (last 30 days), ₹ crore',
+      note:'EBITDA turned positive this month for the first time — driven by rising spot volume and a maturing fee mix, even as marketing spend stayed elevated to support growth.',
+      cash:'₹18.5 Cr', burn:'₹0 (EBITDA+)', runway:'Self-sustaining at current rate', breakeven:'Achieved — Month 2',
+      rows:{
+        rev_trading:[7.30,'86.9%'], rev_other:[1.10,'13.1%'], revenue:[8.40,'100.0%'],
+        cogs_mm:[-0.68,'-8.1%'], cogs_pg:[-0.57,'-6.8%'], cogs_kyc:[-0.37,'-4.4%'], gross_profit:[6.80,'81.0%'],
+        opex_people:[-2.20,'-26.2%'], opex_marketing:[-2.40,'-28.6%'], opex_tech:[-0.55,'-6.5%'], opex_compliance:[-0.40,'-4.8%'], opex_ga:[-0.30,'-3.6%'], opex_total:[-5.85,'-69.6%'],
+        ebitda:[0.95,'11.3%'], da:[-0.12,'-1.4%'], ebit:[0.83,'9.9%'], other_income:[0.08,'1.0%'],
+        pbt:[0.91,'10.8%'], tax:[-0.23,'-2.7%'], net_profit:[0.68,'8.1%']
+      },
+      opex:[2.20,2.40,0.55,0.40,0.30]
+    },
+    LAUNCH: {
+      tag:'Since launch (cumulative, 42 days)', opexSub:'Since launch (42 days), ₹ crore',
+      note:'Cumulative since launch still reflects a net loss driven by upfront marketing and hiring — but the trend has turned: Month 1 was the deepest loss and Month 2 reached EBITDA breakeven.',
+      cash:'₹18.5 Cr', burn:'₹2.14 Cr avg (historical)', runway:'~8.6 months at historical average burn', breakeven:'Achieved — Month 2',
+      rows:{
+        rev_trading:[10.25,'86.9%'], rev_other:[1.55,'13.1%'], revenue:[11.80,'100.0%'],
+        cogs_mm:[-0.92,'-7.8%'], cogs_pg:[-0.77,'-6.5%'], cogs_kyc:[-0.50,'-4.2%'], gross_profit:[9.60,'81.4%'],
+        opex_people:[-4.66,'-39.5%'], opex_marketing:[-5.08,'-43.1%'], opex_tech:[-1.17,'-9.9%'], opex_compliance:[-0.85,'-7.2%'], opex_ga:[-0.63,'-5.3%'], opex_total:[-12.40,'-105.1%'],
+        ebitda:[-2.80,'-23.7%'], da:[-0.35,'-3.0%'], ebit:[-3.15,'-26.7%'], other_income:[0.15,'1.3%'],
+        pbt:[-3.00,'-25.4%'], tax:[0.00,'0.0%'], net_profit:[-3.00,'-25.4%']
+      },
+      opex:[4.66,5.08,1.17,0.85,0.63]
+    }
+  };
+
+  function fmtCr(v){ return (v<0?'-':'') + '₹' + Math.abs(v).toFixed(2); }
+
+  function applyPnl(key){
+    const d = PNL[key];
+    document.getElementById('pnlTag').textContent = d.tag;
+    document.getElementById('opexCatSub').textContent = d.opexSub;
+    document.getElementById('pnlNote').textContent = d.note;
+    document.getElementById('burn-cash').textContent = d.cash;
+    document.getElementById('burn-rate').textContent = d.burn;
+    document.getElementById('burn-runway').textContent = d.runway;
+    document.getElementById('burn-breakeven').textContent = d.breakeven;
+
+    Object.keys(d.rows).forEach(k=>{
+      const valCell = document.querySelector(`[data-pnl="${k}"]`);
+      const pctCell = document.querySelector(`[data-pnl="${k}_pct"]`);
+      if(valCell) valCell.textContent = d.rows[k][0].toFixed(2);
+      if(pctCell) pctCell.textContent = d.rows[k][1];
+    });
+    // color net profit / EBITDA red if negative
+    ['ebitda','ebit','pbt','net_profit'].forEach(k=>{
+      const cell = document.querySelector(`[data-pnl="${k}"]`);
+      if(cell) cell.style.color = d.rows[k][0] < 0 ? 'var(--red)' : 'var(--text)';
+    });
+
+    opexChart.data.datasets[0].data = d.opex;
+    opexChart.update();
+  }
+
+  document.getElementById('pnlView').addEventListener('change', (e)=> applyPnl(e.target.value));
+
+  opexChart = new Chart(document.getElementById('opexChart'), {
+    type:'bar',
+    data:{
+      labels:['People','Marketing','Technology','Compliance & legal','G&A'],
+      datasets:[{ data:PNL.MONTH2.opex, backgroundColor:['#6C7CF0','#D8A94E','#29C7A0','#E8A33D','#3A4266'], borderRadius:4, barThickness:26 }]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> '₹' + ctx.parsed.x.toFixed(2) + ' Cr'}}},
+      scales:{
+        x:{ticks:{color:'#5B6480', font:{size:10}, callback:(v)=>'₹'+v+'Cr'}, grid:{color:'#1B2340'}},
+        y:{ticks:{color:'#8891AC', font:{size:11.5}}, grid:{display:false}}
+      }
+    }
+  });
+
+  costMixChart = new Chart(document.getElementById('costMixChart'), {
+    type:'doughnut',
+    data:{
+      labels:['Marketing','People','Market-maker incentives','Payment & network','Technology','KYC/AML','Compliance & legal','G&A'],
+      datasets:[{
+        data:[27,25,8,6,6,4,5,3],
+        backgroundColor:['#D8A94E','#6C7CF0','#29C7A0','#1E8A6E','#8892C4','#4A5488','#E8A33D','#3A4266'],
+        borderColor:'#121A2E', borderWidth:3
+      }]
+    },
+    options:{responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ctx.label + ': ' + ctx.parsed + '%'}}}}
+  });
+
+  /* ================= VENDOR REGISTER FILTERS ================= */
+  function filterVendors(){
+    const cat = document.getElementById('vendorCatFilter').value;
+    const status = document.getElementById('vendorStatusFilter').value;
+    let visible = 0;
+    document.querySelectorAll('#vendorTable tbody tr.vrow').forEach(row=>{
+      const matchCat = cat==='all' || row.dataset.cat === cat;
+      const matchStatus = status==='all' || row.dataset.status === status;
+      const show = matchCat && matchStatus;
+      row.classList.toggle('hidden-row', !show);
+      if(show) visible++;
+    });
+    showToast(visible + ' vendor' + (visible===1?'':'s') + ' matching filters');
+  }
+  document.getElementById('vendorCatFilter').addEventListener('change', filterVendors);
+  document.getElementById('vendorStatusFilter').addEventListener('change', filterVendors);
+
+  /* ================= PRICING CURRENCY TOGGLE ================= */
+  document.getElementById('pricingSeg').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.seg-btn');
+    if(!btn) return;
+    document.querySelectorAll('#pricingSeg .seg-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const cur = btn.dataset.cur;
+    document.getElementById('tierVolHead').textContent = cur==='INR' ? '30d volume (₹)' : '30d volume ($)';
+    document.querySelectorAll('#tierTableBody td[data-inr]').forEach(td=>{
+      td.textContent = cur==='INR' ? td.dataset.inr : td.dataset.usdt;
+    });
+    showToast('Fee schedule now shown in ' + (cur==='INR' ? 'Indian Rupees' : 'USDT'));
+  });
+
+  /* ================= KPI HOVER TOOLTIPS ================= */
+  const kpiTooltips = {
+    volume:{title:'Trading volume', rows:[['Definition','Sum of matched trade value'],['Includes','Spot order book + futures contracts'],['Excludes','Cancelled / self-matched orders'],['Refresh','Every 60 seconds']]},
+    traders:{title:'Active traders', rows:[['Definition','Unique accounts placing ≥1 trade'],['Retail threshold','< ₹1L monthly volume'],['HNI/Inst. threshold','≥ ₹10L monthly volume'],['Dedup logic','Counted once per period regardless of trade count']]},
+    signups:{title:'New sign-ups', rows:[['Definition','Accounts created, KYC status pending or complete'],['Organic','App store search + direct'],['Paid/referral','Ads, influencer codes, referral links']]},
+    kyc:{title:'KYC completion rate', rows:[['Definition','% of sign-ups reaching verified status'],['Auto-approved','Passed automated document + liveness check'],['Manual review','Escalated for manual compliance review']]},
+    aum:{title:'Assets under custody', rows:[['Definition','Total customer balances held in wallets'],['INR','Held in escrow bank accounts'],['Crypto','Hot + cold wallet balances, mark-to-market']]},
+    revenue:{title:'Net revenue', rows:[['Definition','Gross fee revenue minus direct costs'],['Gross','All fee lines combined'],['Costs','Market-maker incentives, network fees, compliance vendors']]}
+  };
+  document.querySelectorAll('.kpi-card').forEach(card=>{
+    const key = card.dataset.tipKey;
+    const info = kpiTooltips[key];
+    if(!info) return;
+    const html = `<div class="tip-title">${info.title}</div>` + info.rows.map(r=>`<div class="tip-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+    bindGhostTip(card, html);
+  });
+
+  /* ================= CHART.JS INSTANCES ================= */
+  volumeChart = new Chart(document.getElementById('volumeChart'), {
+    type:'line',
+    data:{
+      labels:RANGES['24H'].chartLabels,
+      datasets:[
+        {label:'Spot', data:RANGES['24H'].chartSpot, borderColor:'#D8A94E', backgroundColor:'rgba(216,169,78,0.08)', fill:true, borderWidth:2, tension:0.35, pointRadius:0},
+        {label:'Futures', data:RANGES['24H'].chartFut, borderColor:'#6C7CF0', backgroundColor:'rgba(108,124,240,0.08)', fill:true, borderWidth:2, tension:0.35, pointRadius:0, borderDash:[4,3]}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{mode:'index', intersect:false, callbacks:{label:(ctx)=> ctx.dataset.label + ': ₹' + ctx.parsed.y + ' Cr'}}},
+      interaction:{mode:'index', intersect:false},
+      scales:{
+        x:{ticks:{color:'#5B6480', font:{size:10}, maxTicksLimit:8}, grid:{color:'#1B2340'}},
+        y:{ticks:{color:'#5B6480', font:{size:10}, callback:(v)=>'₹'+v+'Cr'}, grid:{color:'#1B2340'}}
+      }
+    }
+  });
+
+  funnelChart = new Chart(document.getElementById('funnelChart'), {
+    type:'bar',
+    data:{
+      labels:['Signed up','KYC complete','Funded wallet','Placed a trade'],
+      datasets:[{
+        data:[8400,5712,3800,2650],
+        backgroundColor:['#2A3358','#3A4A82','#5B6FC4','#D8A94E'],
+        borderRadius:4, barThickness:26
+      }]
+    },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ctx.parsed.x.toLocaleString('en-IN') + ' users'}}},
+      scales:{
+        x:{ticks:{color:'#5B6480', font:{size:10}}, grid:{color:'#1B2340'}},
+        y:{ticks:{color:'#8891AC', font:{size:11.5}}, grid:{display:false}}
+      }
+    }
+  });
+
+  revenueChart = new Chart(document.getElementById('revenueChart'), {
+    type:'doughnut',
+    data:{
+      labels:['Trading fees','Withdrawal fees','Futures funding','Listing & other'],
+      datasets:[{data:[71,14,10,5], backgroundColor:['#D8A94E','#6C7CF0','#29C7A0','#3A4266'], borderColor:'#121A2E', borderWidth:3}]
+    },
+    options:{responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ctx.label + ': ' + ctx.parsed + '%'}}}}
+  });
+
+  channelChart = new Chart(document.getElementById('channelChart'), {
+    type:'doughnut',
+    data:{
+      labels:['Organic / app store','Referral program','Paid social ads','Influencer partnerships','Offline & events'],
+      datasets:[{data:[38,24,21,12,5], backgroundColor:['#D8A94E','#29C7A0','#6C7CF0','#E8A33D','#3A4266'], borderColor:'#121A2E', borderWidth:3}]
+    },
+    options:{responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ctx.label + ': ' + ctx.parsed + '%'}}}}
+  });
+
+  liquidityChart = new Chart(document.getElementById('liquidityChart'), {
+    type:'bar',
+    data:{
+      labels:['BTC-INR','ETH-INR','USDT-INR','BAT-INR','MATIC-INR'],
+      datasets:[{data:[8,12,4,34,27], backgroundColor:(ctx)=> ctx.raw > 20 ? '#E5555F' : '#29C7A0', borderRadius:4, barThickness:22}]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(ctx)=> ctx.parsed.y + ' bps spread'}}},
+      scales:{
+        x:{ticks:{color:'#8891AC', font:{size:11}}, grid:{display:false}},
+        y:{ticks:{color:'#5B6480', font:{size:10}, callback:(v)=>v+' bps'}, grid:{color:'#1B2340'}}
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
